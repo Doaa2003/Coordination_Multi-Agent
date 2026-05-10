@@ -1,26 +1,47 @@
-import java.util.ArrayList;
 import java.util.LinkedList;
-import java.util.List;
 import java.util.Queue;
 
 public abstract class Agent {
 
-    protected String nom;          // nom de l’agent
-    protected String but;          // but de l’agent
-    protected List<String> infos;  // connaissances 
-    private Queue<Message> boite;  // boite au lettres
+    protected String nom;
+    private Queue<Message> boite;
 
-    public Agent(String nom, String but){
+    public Agent(String nom) {
         this.nom = nom;
-        this.but = but;
-        this.infos = new ArrayList<>();
         this.boite = new LinkedList<>();
     }
 
-    protected abstract void communiquer();
+    public String getNom() {
+        return nom;
+    }
+
+    public void recevoir(Message message) {
+        boite.add(message);
+    }
+
+    protected Message lireMessage() {
+        return boite.poll();
+    }
+
+    protected boolean aDesMessages() {
+        return !boite.isEmpty();
+    }
+
+    protected void envoyer(Agent destinataire, Message.Type type, String contenu) {
+        Message message = new Message(this, destinataire, type, contenu);
+        destinataire.recevoir(message);
+    }
+
+    public void cycle() {
+        raisonner();
+        decider();
+        appliquer();
+        communiquer();
+    }
+
     protected abstract void raisonner();
     protected abstract void decider();
     protected abstract void appliquer();
-
+    protected abstract void communiquer();
 }
 
