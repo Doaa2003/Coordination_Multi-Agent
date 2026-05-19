@@ -36,6 +36,15 @@ git push -uf origin main
 
 Use the built-in continuous integration in GitLab.
 
+### Tests locaux
+
+Pour verifier rapidement le comportement du projet sans outil supplementaire, compilez puis executez le runner de tests:
+
+```bash
+javac *.java
+java TestTechniqueIA
+```
+
 * [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
 * [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
 * [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)

@@ -53,6 +53,10 @@ public class AgentAcheteur extends Agent {
         return preference;
     }
 
+    public StrategieNegociation getStrategie() {
+        return strategie;
+    }
+
     public Offre getDerniereOffre() {
         return derniereOffre;
     }

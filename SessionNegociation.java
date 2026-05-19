@@ -12,6 +12,10 @@ public class SessionNegociation {
 
     public void lancer() {
         System.out.println("Debut session pour service: " + service);
+        System.out.println("Budget max acheteur: " + acheteur.getContrainte().getBudgetMax() + " EUR");
+        System.out.println("Prix min vendeur: " + fournisseur.getPrixMinimal() + " EUR");
+        int pourcentage = (int) Math.round(acheteur.getStrategie().getPourcentagePremiereOffre() * 100);
+        System.out.println("Pourcentage fixe premiere offre acheteur: " + pourcentage + "%");
 
         Offre offreInitiale = acheteur.creerPremiereOffre();
         System.out.println("Offre acheteur: " + offreInitiale.getMontant() + " EUR au tour " + offreInitiale.getTour());

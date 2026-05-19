@@ -41,7 +41,20 @@ public class AgentFournisseur extends Agent {
     }
 
     public int calculerContreOffre(int offreAcheteur) {
-        return Math.max(prixMinimal, (offreAcheteur + prixAffiche) / 2);
+        int reference = dernierContreOffreEnvoye > 0 ? dernierContreOffreEnvoye : prixAffiche;
+        if (reference <= prixMinimal) {
+            return prixMinimal;
+        }
+        int baisseMinimale = Math.max(1, (reference - prixMinimal) / 4);
+        int proposition = reference - baisseMinimale;
+
+        // Le vendeur garde une marge, mais baisse progressivement vers son minimum.
+        int plancherAvecMarge = Math.max(prixMinimal, offreAcheteur + 20);
+        if (proposition < plancherAvecMarge) {
+            proposition = plancherAvecMarge;
+        }
+
+        return Math.max(prixMinimal, Math.min(reference - 1, proposition));
     }
 
     public Service getService() {
@@ -137,12 +150,20 @@ public class AgentFournisseur extends Agent {
             if (prixAccordCandidat > 0) {
                 dernierPrixAccorde = prixAccordCandidat;
             }
+            System.out.println("Vendeur accepte a: " + dernierPrixAccorde + " EUR");
         }
     }
 
     @Override
     protected void communiquer() {
         if (destinataireDecision != null && typeMessageSortant != null) {
+            if (typeMessageSortant == Message.Type.OFFRE) {
+                System.out.println("Vendeur propose: " + contenuMessageSortant + " EUR");
+            } else if (typeMessageSortant == Message.Type.CONTRE_OFFRE) {
+                System.out.println("Vendeur contre-propose: " + contenuMessageSortant + " EUR");
+            } else if (typeMessageSortant == Message.Type.REFUSER) {
+                System.out.println("Vendeur refuse");
+            }
             envoyer(destinataireDecision, typeMessageSortant, contenuMessageSortant);
         }
 
