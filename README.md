@@ -150,10 +150,3 @@ Si tu veux, je peux aussi : ajouter des tests unitaires, rendre les logs plus st
 - **Négociation :** [Main.java](Main.java), [SessionNegociation.java](SessionNegociation.java), [StrategieNegociation.java](StrategieNegociation.java), [AgentAcheteur.java](AgentAcheteur.java), [AgentFournisseur.java](AgentFournisseur.java), [Message.java](Message.java), [Contrainte.java](Contrainte.java), [Preference.java](Preference.java), [Offre.java](Offre.java), [Service.java](Service.java).
 - **Coalitions / couplage :** [AgentCoordinateurCoalition.java](AgentCoordinateurCoalition.java), [AlgorithmeCoalition.java](AlgorithmeCoalition.java), [AlgorithmeCouplage.java](AlgorithmeCouplage.java).
 
-Si tu veux, je peux :
-
-- Générer une version du README plus technique (exemple de formules, diagrammes, complexité mathématique).
-- Ajouter des tests unitaires et des scripts d'exécution pour automatiser les scénarios de `Main.java`.
-- Expliquer ligne par ligne une classe précise (par exemple `AgentFournisseur` ou `AgentCoordinateurCoalition`).
-
-Dis-moi ce que tu souhaites en priorité et j'applique la suite.
