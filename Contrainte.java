@@ -1,3 +1,4 @@
+
 public class Contrainte {
 
     private int budgetMax;

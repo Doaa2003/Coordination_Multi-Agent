@@ -1,119 +1,107 @@
 
+import java.util.List;
 import java.util.Set;
 
 public class Main {
 
-    private static final double POURCENTAGE_PREMIERE_OFFRE = 0.75;
-
     public static void main(String[] args) {
 
-        System.out.println("=== Exemple 1: accord probable ===");
+        // ================================================================
+        //  PARTIE 1 : NÉGOCIATION BILATÉRALE
+        // ================================================================
 
-        lancerExemple(
-                "VOL-TP1",
-                "CompagnieX",
-                "Lyon",
-                "Rome",
-                "2026-12-15",
-                500,
-                650,
-                600,
-                POURCENTAGE_PREMIERE_OFFRE,
-                0.10,
-                5
-        );
-
-        System.out.println();
-
-        System.out.println("=== Exemple 2: budget acheteur trop bas ===");
-
-        lancerExemple(
-                "VOL-TP2",
-                "CompagnieX",
-                "Paris",
-                "Berlin",
-                "2026-12-18",
-                520,
-                680,
-                500,
-                POURCENTAGE_PREMIERE_OFFRE,
-                0.05,
-                5
-        );
+        // --- Scénario 1: appel d'offres, 3 fournisseurs pour la même route ---
+        // L'acheteur compare 3 compagnies Lyon→Rome et retient le meilleur prix.
+        System.out.println("=== Scenario 1: appel d'offres - 3 fournisseurs pour Lyon->Rome ===");
+        new AppelOffres(
+                "Alice",
+                new Preference(List.of(), List.of()),
+                new Contrainte(650, "2026-11-30", 6),
+                new StrategieNegociation(0.75, 0.10),
+                List.of(
+                        new AgentFournisseur("CompagnieAlpha",
+                                new Service("S-A", "CompagnieAlpha", "Lyon", "Rome", "2026-12-15"), 480, 700),
+                        new AgentFournisseur("CompagnieBeta",
+                                new Service("S-B", "CompagnieBeta",  "Lyon", "Rome", "2026-12-15"), 520, 680),
+                        new AgentFournisseur("CompagnieGamma",
+                                new Service("S-G", "CompagnieGamma", "Lyon", "Rome", "2026-12-15"), 560, 660)
+                )
+        ).lancer();
 
         System.out.println();
 
-        System.out.println("=== Exemple 3: accord avec plus de tours ===");
-
-        lancerExemple(
-                "VOL-TP3",
-                "CompagnieY",
-                "Nice",
-                "Madrid",
-                "2026-12-20",
-                720,
-                820,
-                780,
-                POURCENTAGE_PREMIERE_OFFRE,
-                0.10,
-                8
-        );
-
-        System.out.println();
-
-        System.out.println("=== Exemple 4: acheteur tres large ===");
-
-        lancerExemple(
-                "VOL-TP4",
-                "CompagnieZ",
-                "Marseille",
-                "Lisbonne",
-                "2026-12-22",
-                560,
-                740,
-                900,
-                POURCENTAGE_PREMIERE_OFFRE,
-                0.12,
-                6
-        );
+        // --- Scénario 2: une compagnie est sur liste noire ---
+        // CompagnieBad refuse dès le DEMANDE_INFO ; CompagnieBonne trouve un accord.
+        System.out.println("=== Scenario 2: appel d'offres - une compagnie sur liste noire ===");
+        new AppelOffres(
+                "Bob",
+                new Preference(List.of(), List.of("CompagnieBad")),
+                new Contrainte(700, "2026-11-30", 5),
+                new StrategieNegociation(0.75, 0.10),
+                List.of(
+                        new AgentFournisseur("CompagnieBad",
+                                new Service("S-Bad",  "CompagnieBad",   "Paris", "Berlin", "2026-12-18"), 300, 450),
+                        new AgentFournisseur("CompagnieBonne",
+                                new Service("S-Good", "CompagnieBonne", "Paris", "Berlin", "2026-12-18"), 400, 560)
+                )
+        ).lancer();
 
         System.out.println();
 
-        System.out.println("=== Exemple 5: vendeur trop exigeant ===");
+        // --- Scénario 3: budget insuffisant pour tous les fournisseurs ---
+        // Aucun accord n'est possible ; les négociations s'épuisent.
+        System.out.println("=== Scenario 3: appel d'offres - budget trop bas pour tous ===");
+        new AppelOffres(
+                "Chloe",
+                new Preference(List.of(), List.of()),
+                new Contrainte(450, "2026-11-30", 5),
+                new StrategieNegociation(0.75, 0.08),
+                List.of(
+                        new AgentFournisseur("CompagniePremium",
+                                new Service("S-P", "CompagniePremium", "Nice", "Madrid", "2026-12-20"), 600, 820),
+                        new AgentFournisseur("CompagnieLow",
+                                new Service("S-L", "CompagnieLow",     "Nice", "Madrid", "2026-12-20"), 550, 750)
+                )
+        ).lancer();
 
-        lancerExemple(
-                "VOL-TP5",
-                "CompagnieW",
-                "Lille",
-                "Athènes",
-                "2026-12-24",
-                860,
-                980,
-                820,
-                POURCENTAGE_PREMIERE_OFFRE,
-                0.08,
-                7
+        System.out.println();
+
+        // --- Scénario 4: service incompatible ---
+        // L'acheteur veut Paris→Madrid ; le fournisseur propose Lyon→Rome.
+        System.out.println("=== Scenario 4: service incompatible ===");
+        AgentAcheteur acheteurIncompatible = new AgentAcheteur(
+                "David",
+                new Preference(List.of(), List.of()),
+                new Contrainte(800, "2026-11-30", 5),
+                new StrategieNegociation(0.75, 0.10)
         );
+        new SessionNegociation(acheteurIncompatible,
+                new AgentFournisseur("CompagnieY",
+                        new Service("S-Incompat", "CompagnieY", "Lyon", "Rome", "2026-12-15"), 400, 550),
+                new Service("REQ-Incompat", acheteurIncompatible.getNom(), "Paris", "Madrid", "2026-12-20")
+        ).lancer();
 
         System.out.println();
 
-        System.out.println("=== Exemple 6: accord rapide avec marge faible ===");
-
-        lancerExemple(
-                "VOL-TP6",
-                "CompagnieQ",
-                "Toulouse",
-                "Prague",
-                "2026-12-26",
-                430,
-                520,
-                610,
-                0.80,
-                0.06,
-                4
+        // --- Scénario 5: date limite d'achat dépassée ---
+        // La session est annulée avant même l'envoi du DEMANDE_INFO.
+        System.out.println("=== Scenario 5: date limite d'achat depassee ===");
+        AgentAcheteur acheteurDate = new AgentAcheteur(
+                "Emma",
+                new Preference(List.of(), List.of()),
+                new Contrainte(700, "2025-01-01", 5),
+                new StrategieNegociation(0.75, 0.10)
         );
+        new SessionNegociation(acheteurDate,
+                new AgentFournisseur("CompagnieX",
+                        new Service("S-Date", "CompagnieX", "Paris", "Berlin", "2026-12-30"), 400, 550)
+        ).lancer();
 
         System.out.println();
+
+        // ================================================================
+        //  PARTIE 2 : COALITIONS (Q2)
+        // ================================================================
 
         AlgorithmeCouplage.demonstrer();
 
@@ -128,61 +116,6 @@ public class Main {
         System.out.println();
 
         lancerExempleCoalitionCinqAgents();
-    }
-
-    private static void lancerExemple(
-            String serviceId,
-            String compagnie,
-            String depart,
-            String arrivee,
-            String date,
-            int prixMinimalFournisseur,
-            int prixAfficheFournisseur,
-            int budgetAcheteur,
-            double pourcentagePremiereOffre,
-            double hausseMaxParTour,
-            int maxSoumissions
-    ) {
-
-        Service service = new Service(
-                serviceId,
-                compagnie,
-                depart,
-                arrivee,
-                date
-        );
-
-        AgentFournisseur fournisseur = new AgentFournisseur(
-                "Fournisseur-" + serviceId,
-                service,
-                prixMinimalFournisseur,
-                prixAfficheFournisseur
-        );
-
-        Preference preference = new Preference(compagnie);
-
-        Contrainte contrainte = new Contrainte(
-                budgetAcheteur,
-                "2026-11-30",
-                maxSoumissions
-        );
-
-        StrategieNegociation strategie = new StrategieNegociation(
-                pourcentagePremiereOffre,
-                hausseMaxParTour
-        );
-
-        AgentAcheteur acheteur = new AgentAcheteur(
-                "Acheteur-" + serviceId,
-                preference,
-                contrainte,
-                strategie
-        );
-
-        SessionNegociation session
-                = new SessionNegociation(acheteur, fournisseur);
-
-        session.lancer();
     }
 
     private static void lancerExempleCoalitionSimple() {

@@ -59,7 +59,7 @@ Projet Java de simulation multi-agents pour la negociation et la formation de co
 
 Le projet contient deux parties principales :
 
-- une negociation entre un acheteur et un fournisseur
+- une phase de recherche ou l'acheteur exprime son besoin, les vendeurs font des offres, puis l'acheteur choisit un vendeur avant la negociation
 - une formation de coalitions avec deux strategies, `IDP` et `IP`
 
 Les classes principales sont :
@@ -71,246 +71,41 @@ Les classes principales sont :
 
 ## Lancer le projet
 
-Le projet ne depend d'aucune bibliotheque externe. Il suffit de compiler puis d'executer :
+			coalitions.add(new Coalition(acheteur));
+# TechniqueIA
 
+Petit projet Java de simulation multi-agents pour la négociation et la formation de coalitions.
+
+Résumé rapide des fonctionnalités:
+- Flux d'appel d'offres : l'acheteur exprime son besoin (DEMANDE_INFO), les vendeurs répondent (OFFRE), l'acheteur choisit un vendeur, puis une négociation bilatérale a lieu.
+- Gestion des préférences : liste noire (`compagniesRefusees`) — les vendeurs listés refusent immédiatement.
+- Vérification de compatibilité : les vendeurs refusent si le `Service` (départ/arrivée/date) ne correspond pas.
+- Date limite : la session est annulée si la `dateLimiteAchat` est dépassée.
+- Affichage amélioré : budget acheteur, prix minimal vendeur et premières offres visibles.
+
+Pré-requis
+ - Java 11+ (ou Java 8 si disponible selon l'environnement)
+
+Compiler & Exécuter
 ```bash
 javac *.java
 java Main
 ```
 
-## Ce que fait la partie coalitions
+Fichiers importants
+- `Main.java` : scénarios d'exécution et démonstrations
+- `SessionNegociation.java` : orchestration de la prospection + négociation
+- `AgentAcheteur.java`, `AgentFournisseur.java` : comportements agents
+- `StrategieNegociation.java`, `Contrainte.java`, `Preference.java`, `Service.java`
+- `AgentCoordinateurCoalition.java`, `AlgorithmeCoalition.java`, `AlgorithmeCouplage.java` : partie coalition
 
-La classe [AgentCoordinateurCoalition.java](AgentCoordinateurCoalition.java) cherche la meilleure partition possible a partir des valeurs que tu fournis avec `ajouterValeurCoalition(...)`.
+Changelog (résumé des nettoyages récents)
+- Suppression d'une déclaration inutile dans `Main.java`.
+- Ajout d'un orchestrateur `AppelOffres` pour exécuter les sessions par fournisseur et afficher le meilleur accord.
+- Corrections du protocole : première offre envoyée par l'acheteur via son cycle, prise en compte des `ACCEPTER` côté acheteur et affichage immédiat des offres.
+- Robustesse : prise en compte des compagnies refusées et de la date limite.
 
-### (a) Algorithme de couplage
-
-L'algorithme de type couplage fonctionne en mode competitif, sans partage d'information global. L'idee est de partir d'agents isoles, de former d'abord des paires de taille 2, puis de fusionner progressivement les sous-structures tant que la fusion apporte un gain interessant.
-
-Dans cette logique :
-
-- chaque acheteur calcule d'abord son interet individuel
-- deux acheteurs forment une paire si leur regroupement est meilleur que leur etat separe
-- chaque coalition choisit un leader
-- ensuite, ce sont les leaders qui negocient entre eux pour fusionner les groupes
-
-La valeur d'une coalition ne doit pas etre calculee uniquement comme la somme des budgets. Sinon, `250 + 250` et `1 + 499` donneraient la meme valeur alors que l'equilibre des budgets est tres different. Il faut donc tenir compte :
-
-- du service
-- de la compagnie
-- d'un coefficient aleatoire pour simuler une valeur non deterministe
-- d'un coefficient d'equilibre pour penaliser les coalitions trop desequilibrees
-
-Une formule simple peut etre :
-
-```text
-valeur = budgetTotal × coeffService × coeffCompagnie × coeffAleatoire × coeffEquilibre
-```
-
-avec par exemple :
-
-- `coeffAleatoire` dans `[0.8, 1.2]`
-- `coeffEquilibre = budgetMin / budgetMoyen`
-
-Exemple d'implementation simple en Java :
-
-```java
-import java.util.*;
-
-class Acheteur {
-	String nom;
-	String service;
-	String compagnie;
-	double budget;
-
-	Acheteur(String nom, String service, String compagnie, double budget) {
-		this.nom = nom;
-		this.service = service;
-		this.compagnie = compagnie;
-		this.budget = budget;
-	}
-}
-
-class Coalition {
-	List<Acheteur> membres;
-	Acheteur leader;
-
-	Coalition(Acheteur acheteur) {
-		this.membres = new ArrayList<>();
-		this.membres.add(acheteur);
-		this.leader = acheteur;
-	}
-
-	Coalition(List<Acheteur> membres) {
-		this.membres = new ArrayList<>(membres);
-		this.leader = choisirLeader();
-	}
-
-	private Acheteur choisirLeader() {
-		Acheteur meilleur = membres.get(0);
-		for (Acheteur acheteur : membres) {
-			if (acheteur.budget > meilleur.budget) {
-				meilleur = acheteur;
-			}
-		}
-		return meilleur;
-	}
-
-	Coalition fusionner(Coalition autre) {
-		List<Acheteur> nouveauxMembres = new ArrayList<>(membres);
-		nouveauxMembres.addAll(autre.membres);
-		return new Coalition(nouveauxMembres);
-	}
-}
-
-class EvaluateurCoalition {
-	static double calculerValeur(Coalition coalition) {
-		double budgetTotal = 0;
-		double budgetMin = Double.MAX_VALUE;
-
-		for (Acheteur acheteur : coalition.membres) {
-			budgetTotal += acheteur.budget;
-			budgetMin = Math.min(budgetMin, acheteur.budget);
-		}
-
-		double budgetMoyen = budgetTotal / coalition.membres.size();
-		double coeffEquilibre = budgetMin / budgetMoyen;
-		double coeffAleatoire = 0.8 + Math.random() * 0.4;
-
-		return budgetTotal * coeffEquilibre * coeffAleatoire;
-	}
-}
-
-class AlgorithmeCouplage {
-	static List<Coalition> formerCoalitions(List<Acheteur> acheteurs, int tailleMax) {
-		List<Coalition> coalitions = new ArrayList<>();
-
-		for (Acheteur acheteur : acheteurs) {
-			coalitions.add(new Coalition(acheteur));
-		}
-
-		boolean fusionPossible = true;
-		while (fusionPossible) {
-			fusionPossible = false;
-			Coalition meilleureC1 = null;
-			Coalition meilleureC2 = null;
-			double meilleurGain = 0;
-
-			for (int i = 0; i < coalitions.size(); i++) {
-				for (int j = i + 1; j < coalitions.size(); j++) {
-					Coalition c1 = coalitions.get(i);
-					Coalition c2 = coalitions.get(j);
-
-					if (c1.membres.size() + c2.membres.size() > tailleMax) {
-						continue;
-					}
-
-					double valeurAvant = EvaluateurCoalition.calculerValeur(c1)
-							+ EvaluateurCoalition.calculerValeur(c2);
-					Coalition fusion = c1.fusionner(c2);
-					double valeurApres = EvaluateurCoalition.calculerValeur(fusion);
-					double gain = valeurApres - valeurAvant;
-
-					if (gain > meilleurGain) {
-						meilleurGain = gain;
-						meilleureC1 = c1;
-						meilleureC2 = c2;
-					}
-				}
-			}
-
-			if (meilleureC1 != null && meilleureC2 != null) {
-				coalitions.remove(meilleureC1);
-				coalitions.remove(meilleureC2);
-				coalitions.add(meilleureC1.fusionner(meilleureC2));
-				fusionPossible = true;
-			}
-		}
-
-		return coalitions;
-	}
-}
-```
-
-Cette approche illustre bien un comportement competitif et local: on forme des groupes de 2, puis les leaders discutent pour fusionner les coalitions si la fusion ameliore la structure globale, sans chercher a repartir finement les gains.
-
-### IDP
-
-`IDP` veut dire *Improved Dynamic Programming*.
-
-L'idee est de couper le probleme en sous-problemes plus petits, puis de reutiliser les resultats deja calcules. Au lieu de refaire plusieurs fois les memes calculs, on memorise la meilleure solution pour chaque sous-ensemble d'agents.
-
-En pratique, dans ce projet, `IDP` :
-
-- parcourt les sous-ensembles d'agents
-- teste les coalitions possibles pour le sous-ensemble courant
-- garde la meilleure partition trouvee
-- reutilise les resultats precedents grace a la memoization
-
-L'avantage est de reduire beaucoup le nombre de recalculs par rapport a une recherche brute.
-
-### IP
-
-`IP` veut dire *Integer Partition*.
-
-L'idee est de raisonner par formes de partitions, donc par tailles de coalitions. On ne regarde pas seulement une coalition isolee, mais des regroupements possibles d'agents, puis on elimine les groupes qui ne peuvent pas battre la meilleure solution deja trouvee.
-
-En pratique, dans ce projet, `IP` :
-
-- calcule une borne superieure a partir des meilleures valeurs connues par taille de coalition
-- explore d'abord les partitions les plus prometteuses
-- ignore les branches dont la borne maximale reste inferieure a la meilleure solution actuelle
-
-L'avantage est de couper plus vite les cas inutiles quand on sait qu'ils ne peuvent pas faire mieux.
-
-### Difference simple entre les deux
-
-- `IDP` memorise les sous-problemes deja resolus
-- `IP` elimine les sous-espaces qui ne peuvent pas battre la meilleure solution courante
-
-Dans certaines versions du cours, on combine les deux idees dans `ODP-IP` : `IDP` pour reutiliser les calculs, et `IP` pour trier et elaguer les sous-espaces.
-
-Dans [Main.java](Main.java), tu as des exemples preconfigures avec 3, 4 et 5 agents pour comparer les deux approches.
-
-## Ajouter ou modifier des valeurs
-
-Pour definir un scenario, il faut :
-
-1. creer les agents
-2. les ajouter au coordinateur avec `ajouterAgent(...)`
-3. renseigner la valeur de chaque coalition avec `ajouterValeurCoalition(...)`
-4. lancer `formerCoalitions(AlgorithmeCoalition.IDP)` ou `formerCoalitions(AlgorithmeCoalition.IP)`
-
-Exemple :
-
-```java
-coordinateur.ajouterValeurCoalition(Set.of(f1, f2), 70);
-coordinateur.ajouterValeurCoalition(Set.of(f3), 30);
-coordinateur.formerCoalitions(AlgorithmeCoalition.IDP);
-```
-
-## Remarques
-
-- Le projet est fait pour un petit nombre d'agents, comme dans les exemples du cours.
-- Plus le nombre d'agents augmente, plus l'espace de recherche devient grand.
-
-## Détails techniques et stratégies
-
-**But :** décrire précisément les stratégies implémentées et la logique des composants principaux.
-
-- **Négociation (acheteur / fournisseur) :** la négociation est implémentée principalement par : [StrategieNegociation.java](StrategieNegociation.java), [AgentAcheteur.java](AgentAcheteur.java), [AgentFournisseur.java](AgentFournisseur.java) et [SessionNegociation.java](SessionNegociation.java).
-
-	- **StrategieNegociation :** (paramètres) `pourcentagePremiereOffre` et `hausseMaxParTour`. La stratégie définit :
-		- `calculerPremiereOffre(Contrainte)` : première offre = arrondi(budgetMax * pourcentagePremiereOffre) (borne entre 1 et budgetMax).
-		- `calculerOffreSuivante(offreCourante, contreOffre, Contrainte)` : augmente l'offre de l'acheteur progressivement, limitée par `hausseMaxParTour` (on calcule une hausse maximale relative à l'offre courante puis on choisit le minimum entre la contre-offre et cette borne, sans dépasser `budgetMax`).
-
-	- **Comportement de l'acheteur (AgentAcheteur) :**
-		- Crée la première offre via `creerPremiereOffre()` en utilisant `StrategieNegociation`.
-		- Réagit aux messages reçus : accepte ou refuse si contraintes atteintes, sinon calcule une nouvelle offre via la stratégie.
-		- Respecte la limite `maxSoumissions` issue de `Contrainte`.
-		- Cycle d'exécution : `raisonner()` (lire message), `decider()` (calculer action), `appliquer()` (préparer offre), `communiquer()` (envoyer message).
-
-	- **Comportement du fournisseur (AgentFournisseur) :**
-		- Propose initialement `prixAffiche` en réponse à une demande d'info.
+Si tu veux, je peux aussi : ajouter des tests unitaires, rendre les logs plus structurés (JSON), ou fournir des scripts `run.sh` et `build.sh`.
 		- `evaluerOffre(montant)` : accepte si montant >= `prixMinimal`, sinon renvoie `CONTRE_OFFRE`.
 		- `calculerContreOffre(offreAcheteur)` : génère une contre-offre diminuant progressivement la réclame initiale, en gardant une marge et en assurant un plancher lié à `prixMinimal` et à `offreAcheteur + 20`.
 		- Suit le même cycle d'agent (raisonner/decider/appliquer/communiquer).
