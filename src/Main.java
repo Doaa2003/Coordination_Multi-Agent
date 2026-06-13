@@ -100,6 +100,13 @@ public class Main {
         
         //  PARTIE 2 : COALITIONS (Q2)
 
+        // --- Test: date limite de vente fournisseur ---
+        lancerTestDateLimiteVente();
+
+        // --- Test: un fournisseur qui a dépassé sa date limite parmi plusieurs ---
+        lancerTestFournisseurExpireDansListe();
+
+
         AlgorithmeCouplage.demonstrer();
 
         System.out.println();
@@ -122,58 +129,40 @@ public class Main {
         AgentCoordinateurCoalition coordinateur
                 = new AgentCoordinateurCoalition("Coordinateur");
 
-        AgentFournisseur f1 = new AgentFournisseur(
-                "F1",
-                new Service(
-                        "S1",
-                        "CompagnieA",
-                        "Lyon",
-                        "Paris",
-                        "2026-12-10"
-                ),
-                400,
-                600
+        AgentAcheteur a1 = new AgentAcheteur(
+                "A1",
+                new Preference(List.of(), List.of()),
+                new Contrainte(600, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
         );
 
-        AgentFournisseur f2 = new AgentFournisseur(
-                "F2",
-                new Service(
-                        "S2",
-                        "CompagnieB",
-                        "Lyon",
-                        "Rome",
-                        "2026-12-11"
-                ),
-                450,
-                650
+        AgentAcheteur a2 = new AgentAcheteur(
+                "A2",
+                new Preference(List.of(), List.of()),
+                new Contrainte(650, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
         );
 
-        AgentFournisseur f3 = new AgentFournisseur(
-                "F3",
-                new Service(
-                        "S3",
-                        "CompagnieC",
-                        "Lyon",
-                        "Madrid",
-                        "2026-12-12"
-                ),
-                500,
-                700
+        AgentAcheteur a3 = new AgentAcheteur(
+                "A3",
+                new Preference(List.of(), List.of()),
+                new Contrainte(700, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
         );
 
-        coordinateur.ajouterAgent(f1);
-        coordinateur.ajouterAgent(f2);
-        coordinateur.ajouterAgent(f3);
+        coordinateur.ajouterAgent(a1);
+        coordinateur.ajouterAgent(a2);
+        coordinateur.ajouterAgent(a3);
 
-        coordinateur.ajouterValeurCoalition(Set.of(f1), 20);
-        coordinateur.ajouterValeurCoalition(Set.of(f2), 40);
-        coordinateur.ajouterValeurCoalition(Set.of(f3), 30);
+        coordinateur.ajouterValeurCoalition(Set.of(a1), 20);
+        coordinateur.ajouterValeurCoalition(Set.of(a2), 40);
+        coordinateur.ajouterValeurCoalition(Set.of(a3), 30);
 
-        coordinateur.ajouterValeurCoalition(Set.of(f1, f2), 70);
-        coordinateur.ajouterValeurCoalition(Set.of(f1, f3), 60);
-        coordinateur.ajouterValeurCoalition(Set.of(f2, f3), 65);
+        coordinateur.ajouterValeurCoalition(Set.of(a1, a2), 70);
+        coordinateur.ajouterValeurCoalition(Set.of(a1, a3), 60);
+        coordinateur.ajouterValeurCoalition(Set.of(a2, a3), 65);
 
-        coordinateur.ajouterValeurCoalition(Set.of(f1, f2, f3), 95);
+        coordinateur.ajouterValeurCoalition(Set.of(a1, a2, a3), 95);
 
         coordinateur.formerCoalitions(AlgorithmeCoalition.IDP);
 
@@ -188,207 +177,152 @@ public class Main {
         System.out.println("=== Exemple coalition: 4 agents ===");
         System.out.println("But: montrer qu'une coalition peut etre une paire, puis une fusion plus grande si la valeur est meilleure.");
 
-        AgentFournisseur f1 = new AgentFournisseur(
-                "F1",
-                new Service(
-                        "S1",
-                        "CompagnieA",
-                        "Lyon",
-                        "Paris",
-                        "2026-12-10"
-                ),
-                400,
-                600
-        );
-
-        AgentFournisseur f2 = new AgentFournisseur(
-                "F2",
-                new Service(
-                        "S2",
-                        "CompagnieB",
-                        "Lyon",
-                        "Rome",
-                        "2026-12-11"
-                ),
-                450,
-                650
-        );
-
-        AgentFournisseur f3 = new AgentFournisseur(
-                "F3",
-                new Service(
-                        "S3",
-                        "CompagnieC",
-                        "Lyon",
-                        "Madrid",
-                        "2026-12-12"
-                ),
-                500,
-                700
-        );
-
         AgentCoordinateurCoalition coordinateur4
                 = new AgentCoordinateurCoalition("Coordinateur-4");
 
-        AgentFournisseur f4 = new AgentFournisseur(
-                "F4",
-                new Service(
-                        "S4",
-                        "CompagnieD",
-                        "Lyon",
-                        "Lisbonne",
-                        "2026-12-13"
-                ),
-                520,
-                720
+        AgentAcheteur a1 = new AgentAcheteur(
+                "A1",
+                new Preference(List.of(), List.of()),
+                new Contrainte(600, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
         );
 
-        coordinateur4.ajouterAgent(f1);
-        coordinateur4.ajouterAgent(f2);
-        coordinateur4.ajouterAgent(f3);
-        coordinateur4.ajouterAgent(f4);
+        AgentAcheteur a2 = new AgentAcheteur(
+                "A2",
+                new Preference(List.of(), List.of()),
+                new Contrainte(650, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
+        );
 
-        coordinateur4.ajouterValeurCoalition(Set.of(f1), 20);
-        coordinateur4.ajouterValeurCoalition(Set.of(f2), 40);
-        coordinateur4.ajouterValeurCoalition(Set.of(f3), 30);
-        coordinateur4.ajouterValeurCoalition(Set.of(f4), 50);
+        AgentAcheteur a3 = new AgentAcheteur(
+                "A3",
+                new Preference(List.of(), List.of()),
+                new Contrainte(700, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
+        );
 
-        coordinateur4.ajouterValeurCoalition(Set.of(f1, f2), 70);
-        coordinateur4.ajouterValeurCoalition(Set.of(f1, f3), 60);
-        coordinateur4.ajouterValeurCoalition(Set.of(f1, f4), 75);
-        coordinateur4.ajouterValeurCoalition(Set.of(f2, f3), 65);
-        coordinateur4.ajouterValeurCoalition(Set.of(f2, f4), 80);
-        coordinateur4.ajouterValeurCoalition(Set.of(f3, f4), 78);
+        AgentAcheteur a4 = new AgentAcheteur(
+                "A4",
+                new Preference(List.of(), List.of()),
+                new Contrainte(720, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
+        );
 
-        coordinateur4.ajouterValeurCoalition(Set.of(f1, f2, f3), 95);
-        coordinateur4.ajouterValeurCoalition(Set.of(f1, f2, f4), 102);
-        coordinateur4.ajouterValeurCoalition(Set.of(f1, f3, f4), 98);
-        coordinateur4.ajouterValeurCoalition(Set.of(f2, f3, f4), 105);
+        coordinateur4.ajouterAgent(a1);
+        coordinateur4.ajouterAgent(a2);
+        coordinateur4.ajouterAgent(a3);
+        coordinateur4.ajouterAgent(a4);
 
-        coordinateur4.ajouterValeurCoalition(Set.of(f1, f2, f3, f4), 130);
+        coordinateur4.ajouterValeurCoalition(Set.of(a1), 20);
+        coordinateur4.ajouterValeurCoalition(Set.of(a2), 40);
+        coordinateur4.ajouterValeurCoalition(Set.of(a3), 30);
+        coordinateur4.ajouterValeurCoalition(Set.of(a4), 50);
 
-        coordinateur4.formerCoalitions(AlgorithmeCoalition.IDP);
+        coordinateur4.ajouterValeurCoalition(Set.of(a1, a2), 70);
+        coordinateur4.ajouterValeurCoalition(Set.of(a1, a3), 60);
+        coordinateur4.ajouterValeurCoalition(Set.of(a1, a4), 75);
+        coordinateur4.ajouterValeurCoalition(Set.of(a2, a3), 65);
+        coordinateur4.ajouterValeurCoalition(Set.of(a2, a4), 80);
+        coordinateur4.ajouterValeurCoalition(Set.of(a3, a4), 78);
 
-        System.out.println();
+        coordinateur4.ajouterValeurCoalition(Set.of(a1, a2, a3), 95);
+        coordinateur4.ajouterValeurCoalition(Set.of(a1, a2, a4), 102);
+        coordinateur4.ajouterValeurCoalition(Set.of(a1, a3, a4), 98);
+        coordinateur4.ajouterValeurCoalition(Set.of(a2, a3, a4), 105);
 
-        coordinateur4.formerCoalitions(AlgorithmeCoalition.IP);
+                coordinateur4.ajouterValeurCoalition(Set.of(a1, a2, a3, a4), 130);
 
-        System.out.println("Lecture: si une fusion de sous-structures augmente la valeur, elle est conservee.");
+                coordinateur4.formerCoalitions(AlgorithmeCoalition.IDP);
+
+                System.out.println();
+
+                coordinateur4.formerCoalitions(AlgorithmeCoalition.IP);
+
+                System.out.println("Lecture: si une fusion de sous-structures augmente la valeur, elle est conservee.");
     }
-
     private static void lancerExempleCoalitionCinqAgents() {
         System.out.println("=== Exemple coalition: 5 agents ===");
         System.out.println("But: voir un cas un peu plus riche, avec davantage de partitions possibles.");
 
-        AgentFournisseur f1 = new AgentFournisseur(
-                "F1",
-                new Service(
-                        "S1",
-                        "CompagnieA",
-                        "Lyon",
-                        "Paris",
-                        "2026-12-10"
-                ),
-                400,
-                600
-        );
-
-        AgentFournisseur f2 = new AgentFournisseur(
-                "F2",
-                new Service(
-                        "S2",
-                        "CompagnieB",
-                        "Lyon",
-                        "Rome",
-                        "2026-12-11"
-                ),
-                450,
-                650
-        );
-
-        AgentFournisseur f3 = new AgentFournisseur(
-                "F3",
-                new Service(
-                        "S3",
-                        "CompagnieC",
-                        "Lyon",
-                        "Madrid",
-                        "2026-12-12"
-                ),
-                500,
-                700
-        );
-
-        AgentFournisseur f4 = new AgentFournisseur(
-                "F4",
-                new Service(
-                        "S4",
-                        "CompagnieD",
-                        "Lyon",
-                        "Lisbonne",
-                        "2026-12-13"
-                ),
-                520,
-                720
-        );
-
         AgentCoordinateurCoalition coordinateur5
                 = new AgentCoordinateurCoalition("Coordinateur-5");
 
-        AgentFournisseur f5 = new AgentFournisseur(
-                "F5",
-                new Service(
-                        "S5",
-                        "CompagnieE",
-                        "Lyon",
-                        "Athènes",
-                        "2026-12-14"
-                ),
-                560,
-                760
+        AgentAcheteur a1 = new AgentAcheteur(
+                "A1",
+                new Preference(List.of(), List.of()),
+                new Contrainte(600, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
         );
 
-        coordinateur5.ajouterAgent(f1);
-        coordinateur5.ajouterAgent(f2);
-        coordinateur5.ajouterAgent(f3);
-        coordinateur5.ajouterAgent(f4);
-        coordinateur5.ajouterAgent(f5);
+        AgentAcheteur a2 = new AgentAcheteur(
+                "A2",
+                new Preference(List.of(), List.of()),
+                new Contrainte(650, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
+        );
 
-        coordinateur5.ajouterValeurCoalition(Set.of(f1), 20);
-        coordinateur5.ajouterValeurCoalition(Set.of(f2), 40);
-        coordinateur5.ajouterValeurCoalition(Set.of(f3), 30);
-        coordinateur5.ajouterValeurCoalition(Set.of(f4), 50);
-        coordinateur5.ajouterValeurCoalition(Set.of(f5), 55);
+        AgentAcheteur a3 = new AgentAcheteur(
+                "A3",
+                new Preference(List.of(), List.of()),
+                new Contrainte(700, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
+        );
 
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f2), 70);
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f3), 60);
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f4), 75);
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f5), 82);
-        coordinateur5.ajouterValeurCoalition(Set.of(f2, f3), 65);
-        coordinateur5.ajouterValeurCoalition(Set.of(f2, f4), 80);
-        coordinateur5.ajouterValeurCoalition(Set.of(f2, f5), 88);
-        coordinateur5.ajouterValeurCoalition(Set.of(f3, f4), 78);
-        coordinateur5.ajouterValeurCoalition(Set.of(f3, f5), 86);
-        coordinateur5.ajouterValeurCoalition(Set.of(f4, f5), 90);
+        AgentAcheteur a4 = new AgentAcheteur(
+                "A4",
+                new Preference(List.of(), List.of()),
+                new Contrainte(720, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
+        );
 
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f2, f3), 95);
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f2, f4), 102);
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f2, f5), 110);
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f3, f4), 98);
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f3, f5), 107);
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f4, f5), 112);
-        coordinateur5.ajouterValeurCoalition(Set.of(f2, f3, f4), 105);
-        coordinateur5.ajouterValeurCoalition(Set.of(f2, f3, f5), 108);
-        coordinateur5.ajouterValeurCoalition(Set.of(f2, f4, f5), 115);
-        coordinateur5.ajouterValeurCoalition(Set.of(f3, f4, f5), 114);
+        AgentAcheteur a5 = new AgentAcheteur(
+                "A5",
+                new Preference(List.of(), List.of()),
+                new Contrainte(760, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
+        );
 
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f2, f3, f4), 130);
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f2, f3, f5), 136);
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f2, f4, f5), 142);
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f3, f4, f5), 140);
-        coordinateur5.ajouterValeurCoalition(Set.of(f2, f3, f4, f5), 145);
+        coordinateur5.ajouterAgent(a1);
+        coordinateur5.ajouterAgent(a2);
+        coordinateur5.ajouterAgent(a3);
+        coordinateur5.ajouterAgent(a4);
+        coordinateur5.ajouterAgent(a5);
 
-        coordinateur5.ajouterValeurCoalition(Set.of(f1, f2, f3, f4, f5), 180);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1), 20);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2), 40);
+        coordinateur5.ajouterValeurCoalition(Set.of(a3), 30);
+        coordinateur5.ajouterValeurCoalition(Set.of(a4), 50);
+        coordinateur5.ajouterValeurCoalition(Set.of(a5), 55);
+
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2), 70);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a3), 60);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a4), 75);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a5), 82);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a3), 65);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a4), 80);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a5), 88);
+        coordinateur5.ajouterValeurCoalition(Set.of(a3, a4), 78);
+        coordinateur5.ajouterValeurCoalition(Set.of(a3, a5), 86);
+        coordinateur5.ajouterValeurCoalition(Set.of(a4, a5), 90);
+
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a3), 95);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a4), 102);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a5), 110);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a3, a4), 98);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a3, a5), 107);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a4, a5), 112);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a3, a4), 105);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a3, a5), 108);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a4, a5), 115);
+        coordinateur5.ajouterValeurCoalition(Set.of(a3, a4, a5), 114);
+
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a3, a4), 130);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a3, a5), 136);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a4, a5), 142);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a3, a4, a5), 140);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a3, a4, a5), 145);
+
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a3, a4, a5), 180);
 
         coordinateur5.formerCoalitions(AlgorithmeCoalition.IDP);
 
@@ -397,5 +331,82 @@ public class Main {
         coordinateur5.formerCoalitions(AlgorithmeCoalition.IP);
 
         System.out.println("Lecture: plus il y a d'agents, plus il y a de partitions a tester.");
+    }
+
+    private static void lancerTestDateLimiteVente() {
+        System.out.println("=== Test: date limite de vente pour fournisseur ===");
+
+        AgentAcheteur acheteurTest = new AgentAcheteur(
+                "TestAcheteur",
+                new Preference(List.of(), List.of()),
+                new Contrainte(1000, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
+        );
+
+        // Fournisseur avec dateLimiteVente passée
+        AgentFournisseur vendeurPasse = new AgentFournisseur(
+                "VendeurPasse",
+                new Service("S-Passe", "VendeurPasse", "Lyon", "Rome", "2026-12-15", "2025-01-01"),
+                300,
+                500
+        );
+
+        // Fournisseur avec dateLimiteVente future
+        AgentFournisseur vendeurOk = new AgentFournisseur(
+                "VendeurOk",
+                new Service("S-Ok", "VendeurOk", "Lyon", "Rome", "2026-12-15", "2026-12-01"),
+                300,
+                500
+        );
+
+        System.out.println("-- Session avec fournisseur qui a dépassé sa date limite de vente --");
+        new SessionNegociation(acheteurTest, vendeurPasse).lancer();
+
+        System.out.println();
+        System.out.println("-- Session avec fournisseur dont la date limite de vente est valide --");
+        new SessionNegociation(acheteurTest, vendeurOk).lancer();
+        System.out.println();
+    }
+
+    private static void lancerTestFournisseurExpireDansListe() {
+        System.out.println("=== Test: un fournisseur qui a dépassé sa date limite parmi plusieurs ===");
+
+        AgentAcheteur acheteur = new AgentAcheteur(
+                "AcheteurMulti",
+                new Preference(List.of(), List.of()),
+                new Contrainte(1000, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
+        );
+
+        AgentFournisseur fExpired = new AgentFournisseur(
+                "FournExpired",
+                new Service("S-Exp", "ExpiredCo", "Lyon", "Rome", "2026-12-15", "2025-01-01"),
+                300,
+                500
+        );
+
+        AgentFournisseur fValid1 = new AgentFournisseur(
+                "FournOk1",
+                new Service("S-Ok1", "OkCo1", "Lyon", "Rome", "2026-12-15", "2026-12-01"),
+                320,
+                520
+        );
+
+        AgentFournisseur fValid2 = new AgentFournisseur(
+                "FournOk2",
+                new Service("S-Ok2", "OkCo2", "Lyon", "Rome", "2026-12-15"),
+                350,
+                550
+        );
+
+        new AppelOffres(
+                "ClientMulti",
+                new Preference(List.of(), List.of()),
+                new Contrainte(800, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10),
+                List.of(fExpired, fValid1, fValid2)
+        ).lancer();
+
+        System.out.println();
     }
 }

@@ -1,3 +1,6 @@
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
 public class AgentFournisseur extends Agent {
 
     private Service service;
@@ -94,6 +97,22 @@ public class AgentFournisseur extends Agent {
             destinataireDecision = dernierMessage.getExpediteur();
             // analyser le contenu pour recuperer depart/arrivee/dateVol et compagniesRefusees
             String contenu = dernierMessage.getContenu();
+            // si le fournisseur a une date limite de vente et qu'elle est depassee,
+            // refuser immediatement
+            String dateLimiteVente = service.getDateLimiteVente();
+            if (dateLimiteVente != null && !dateLimiteVente.isBlank()) {
+                try {
+                    LocalDate limite = LocalDate.parse(dateLimiteVente);
+                    if (LocalDate.now().isAfter(limite)) {
+                        typeMessageSortant = Message.Type.REFUSER;
+                        contenuMessageSortant = "Refus: date limite vente depassee";
+                        marquerTermine = true;
+                        return;
+                    }
+                } catch (DateTimeParseException e) {
+                    // si le parsing echoue, ne pas bloquer la logique; on continue
+                }
+            }
             String departReq = null, arriveeReq = null, dateVolReq = null;
             if (contenu != null) {
                 // enlever crochets si presents

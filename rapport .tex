@@ -1,0 +1,615 @@
+\documentclass[11pt,a4paper,openany]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=2cm}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\setlength{\headheight}{13.6pt}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{ragged2e}
+\usepackage{makecell}
+\usepackage{parskip}
+
+\definecolor{mainblue}{RGB}{20,55,95}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=mainblue,
+    urlcolor=mainblue,
+    citecolor=mainblue
+}
+
+\titleclass{\chapter}{straight}
+
+\titleformat{\chapter}
+  {\normalfont\huge\bfseries\color{mainblue}}
+  {\thechapter.}{1em}{}
+
+\titlespacing*{\chapter}{0pt}{12pt}{15pt}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{TP1 -- Coordination Multi-Agent}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\setstretch{1.08}
+\setlist[itemize]{label=--}
+\setlength{\tabcolsep}{13pt}
+\renewcommand{\arraystretch}{1.05}
+
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+
+\begin{document}
+
+\setlength{\parindent}{0pt}
+
+\raggedbottom
+
+% =======================
+% PAGE DE GARDE
+% =======================
+\begin{titlepage}
+\thispagestyle{empty}
+
+\begin{flushright}
+    \includegraphics[width=3.5cm]{media/LOGO_LYON1.png}
+\end{flushright}
+
+\vspace*{4cm}
+
+\begin{center}
+    {\Huge\bfseries RAPPORT DE TP\par}
+
+    \vspace{0.6cm}
+
+    {\large \textit{Sujet :} TP1 -- Coordination Multi-Agent\par}
+
+    \vspace{2.5cm}
+
+    {\normalsize Réalisé par :\par}
+
+    \vspace{0.4cm}
+
+    {\large\bfseries
+    SAMADI Doaa\\
+    ALLAM Nina
+    \par}
+\end{center}
+
+\vfill
+
+\noindent
+\textbf{Master 1 Informatique}\\
+\textbf{Année universitaire :} 2025 -- 2026\\
+\textbf{Université :} Université Claude Bernard Lyon 1\\
+\textbf{UE :} Technique de l'Intelligence Artificielle\\
+\textbf{Enseignant :} AKNINE Samir\\
+\textbf{Langage :} Java
+
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =======================
+\chapter{Introduction}
+% =======================
+
+Ce TP modélise un système de négociation automatique multi-agent appliqué à l'organisation de voyages. Deux catégories d'agents autonomes sont implémentées :
+
+\begin{itemize}
+    \item les agents fournisseurs, qui proposent un service de vol avec un prix catalogue et un prix plancher en dessous duquel ils refusent de vendre ;
+    \item les agents acheteurs, qui négocient selon leurs préférences, leurs contraintes budgétaires et leur stratégie d'enchère.
+\end{itemize}
+
+Le TP se décompose en deux parties.
+
+\paragraph{Q1 -- Négociation bilatérale}
+
+Un protocole tour par tour orchestre les échanges entre un \texttt{AgentAcheteur} et un ou plusieurs \texttt{AgentFournisseur}. L'acheteur augmente son offre d'au plus 10 \% par tour ; le fournisseur contre-propose en baissant progressivement vers son prix minimal. La classe \texttt{AppelOffres} permet d'enchaîner plusieurs \texttt{SessionNegociation}.
+
+\paragraph{Q2 -- Formation de coalitions}
+
+Les acheteurs se regroupent pour obtenir de meilleures remises collectives. Trois algorithmes sont implémentés et comparés :
+
+\begin{itemize}
+    \item le couplage glouton, en mode compétitif ;
+    \item IDP, par programmation dynamique ;
+    \item IP, par Branch-and-Bound.
+\end{itemize}
+
+Le développement d'applications multi-agents constitue aujourd'hui un domaine important de l'intelligence artificielle distribuée. Dans ce type de système, plusieurs entités autonomes interagissent afin d'atteindre des objectifs qui peuvent être complémentaires ou contradictoires.
+
+Le contexte choisi dans ce TP est celui de l'organisation de voyages. Ce domaine se prête particulièrement bien à la modélisation multi-agent puisque plusieurs acteurs interviennent naturellement dans le processus de décision : compagnies aériennes, plateformes de réservation et clients.
+
+L'objectif principal est d'étudier les mécanismes de négociation et de coopération à travers deux problématiques complémentaires. La première concerne la négociation bilatérale entre un acheteur et un fournisseur. La seconde porte sur la formation de coalitions entre plusieurs acheteurs afin d'obtenir des avantages collectifs.
+
+L'objectif est également de modéliser le raisonnement individuel, les contraintes, les stratégies et les communications des agents. Le TP étudie ensuite l'influence de leur regroupement en coalitions sur la valeur globale obtenue ainsi que sur les gains individuels des participants.
+
+% =======================
+\chapter{Architecture du projet}
+% =======================
+
+\section{Vue d'ensemble des classes Java}
+
+Le projet utilise un package plat : toutes les classes Java se trouvent dans le dossier \texttt{src}, sans déclaration explicite de package.
+
+\begin{longtable}{L{4.5cm}L{9.5cm}}
+\toprule
+\textbf{Classe} & \textbf{Rôle} \\
+\midrule
+\endhead
+
+\texttt{Agent.java} & Classe abstraite définissant le cycle BRAC : raisonner, décider, appliquer et communiquer. \\
+\texttt{AgentAcheteur.java} & Représente les préférences, contraintes budgétaires et stratégies d'enchère de l'acheteur. \\
+\texttt{AgentFournisseur.java} & Représente le service proposé et les contre-offres progressives. \\
+\texttt{Message.java} & Objet de communication typé : \texttt{DEMANDE\_INFO}, \texttt{OFFRE}, \texttt{CONTRE\_OFFRE}, \texttt{ACCEPTER}, \texttt{REFUSER}. \\
+\texttt{Service.java} & Modélise un vol : identifiant, compagnie, départ, arrivée et date. \\
+\texttt{Offre.java} & Représente le prix proposé lors d'une session de négociation. \\
+\texttt{Contrainte.java} & Regroupe les limites non négociables : budget maximal, date limite d'achat et nombre maximal de soumissions. \\
+\texttt{Preference.java} & Contient les compagnies préférées ou refusées. Une compagnie blacklistée déclenche un refus immédiat. \\
+\texttt{StrategieNegociation.java} & Définit le pourcentage de première offre et la hausse maximale par tour. \\
+\texttt{SessionNegociation.java} & Implémente le protocole bilatéral complet : demande d'information, sélection et tours d'offres. \\
+\texttt{AppelOffres.java} & Gère le cas multi-fournisseurs : si une session échoue, le fournisseur suivant est essayé. \\
+\texttt{AlgorithmeCouplage.java} & Implémente la question 2a : fusion gloutonne avec réduction de groupe. \\
+\texttt{
+.java} & Implémente la question 2b : IDP en $O(3^n)$ par masques binaires et IP par Branch-and-Bound. \\
+\texttt{Main.java} & Point d'entrée du programme : lance les scénarios de Q1, Q2a et Q2b. \\
+
+\bottomrule
+\caption{Vue d'ensemble des classes Java}
+\end{longtable}
+
+\section{Organisation par couches}
+
+\subsection{Agents}
+
+Cette couche contient les acteurs du système : \texttt{Agent}, \texttt{AgentAcheteur} et \texttt{AgentFournisseur}.
+
+Les agents constituent l'élément central de l'architecture. Chaque agent possède un comportement autonome et prend ses décisions à partir des informations dont il dispose localement. Les acheteurs cherchent à obtenir le meilleur prix possible tout en respectant leurs contraintes budgétaires, tandis que les fournisseurs cherchent à maximiser leur bénéfice sans descendre sous leur prix minimal.
+
+Cette séparation des rôles permet de reproduire un contexte réaliste de négociation dans lequel chaque participant poursuit ses propres objectifs tout en interagissant avec les autres agents du système.
+
+Les comportements de négociation sont volontairement distincts afin de faire apparaître des situations de coopération, de concurrence ou de blocage. Cette diversité permet de tester les différents mécanismes étudiés dans le cadre du TP.
+
+\subsection{Modèles}
+
+Les objets métier servent de support aux échanges entre agents. Ils encapsulent toutes les informations nécessaires au bon déroulement de la négociation : description des services proposés, prix des offres, contraintes de l'acheteur ou encore préférences relatives aux compagnies aériennes.
+
+Cette séparation entre les données et les comportements facilite la maintenance du projet et permet de faire évoluer certaines parties du système indépendamment des autres.
+
+\subsection{Négociation}
+
+La couche de négociation constitue le cœur fonctionnel du système. Elle coordonne les échanges de messages entre les participants et applique les différentes règles du protocole définies dans l'énoncé.
+
+L'utilisation d'une classe dédiée à la session de négociation permet de centraliser les décisions et d'assurer le respect des contraintes imposées aux agents.
+
+\subsection{Coalitions}
+
+La couche coalition regroupe les mécanismes permettant à plusieurs acheteurs de coopérer afin d'obtenir des conditions tarifaires plus avantageuses. Contrairement à la négociation bilatérale classique, les agents ne cherchent plus uniquement à optimiser leur intérêt individuel mais également le bénéfice global du groupe.
+
+Cette approche illustre l'un des intérêts majeurs des systèmes multi-agents : la capacité à faire émerger des comportements collectifs performants à partir d'entités autonomes.
+
+
+\section{Compilation et exécution}
+
+La compilation du projet s'effectue avec :
+
+\begin{verbatim}
+javac -d out src/*.java
+\end{verbatim}
+
+L'exécution du programme principal s'effectue ensuite avec :
+
+\begin{verbatim}
+java -cp out Main
+\end{verbatim}
+
+\section{Modélisation des agents}
+
+
+\subsection{Agent fournisseur}
+
+L'agent fournisseur possède un service, un prix affiché et un prix minimal. Sa stratégie de contre-offre progressive est définie par la méthode \texttt{calculerContreOffre()}.
+
+\paragraph{Formule de contre-offre du fournisseur}
+
+\[
+reference =
+\begin{cases}
+dernierContreOffreEnvoye & \text{si } dernierContreOffreEnvoye > 0 \\
+prixAffiche & \text{sinon}
+\end{cases}
+\]
+
+\[
+baisseMin = \max\left(1,\frac{reference - prixMinimal}{4}\right)
+\]
+
+\[
+proposition = reference - baisseMin
+\]
+
+\[
+plancher = \max(prixMinimal,\ offreAcheteur + 20)
+\]
+
+\[
+contreOffre =
+\max\left(
+prixMinimal,
+\min(reference - 1,\max(proposition,plancher))
+\right)
+\]
+
+Exemple : si le prix affiché est de 660 euros, le prix minimal de 560 euros et l'offre acheteur de 488 euros, alors :
+
+\[
+baisseMin = \frac{660-560}{4}=25
+\]
+
+\[
+proposition = 635
+\]
+
+\[
+plancher = 508
+\]
+
+La contre-offre envoyée est donc de 635 euros.
+
+\subsection{Agent acheteur}
+
+L'agent acheteur possède des préférences sur les compagnies aériennes, un budget maximal, une date limite d'achat ainsi qu'un nombre maximal de soumissions autorisées.
+
+Sa stratégie de négociation définit le montant de la première offre envoyée au fournisseur ainsi que la hausse maximale autorisée entre deux propositions successives. L'objectif de l'acheteur est d'obtenir le meilleur prix possible tout en respectant ses contraintes budgétaires et temporelles.
+
+Les préférences permettent également de privilégier certaines compagnies et d'en exclure d'autres grâce à une liste noire. Lorsqu'un fournisseur appartient à cette liste noire, la négociation est immédiatement interrompue.
+
+
+% =======================
+\chapter{Question 1 -- Négociation bilatérale}
+% =======================
+
+\section{Protocole de négociation}
+
+La classe \texttt{SessionNegociation} orchestre le protocole complet. La classe \texttt{AppelOffres} enveloppe plusieurs sessions et bascule sur le fournisseur suivant en cas d'échec.
+
+\paragraph{Déroulement du protocole}
+
+\begin{enumerate}
+    \item Vérification de la date limite d'achat.
+    \item Envoi d'une demande d'information à tous les fournisseurs.
+    \item Réponse des fournisseurs compatibles.
+    \item Sélection du fournisseur retenu.
+    \item Boucle de négociation jusqu'à accord, blocage du budget ou dépassement du nombre maximal de soumissions.
+\end{enumerate}
+
+Lors de la phase de consultation, plusieurs fournisseurs peuvent répondre à la demande de l'acheteur. Celui-ci privilégie d'abord une compagnie figurant parmi ses préférences puis, à préférence équivalente, sélectionne l'offre initiale la moins coûteuse.
+
+La négociation détaillée continue ensuite avec ce seul fournisseur. L'acheteur envoie une première offre. Si celle-ci respecte le prix minimal du fournisseur, un accord est conclu immédiatement. Dans le cas contraire, le fournisseur transmet une contre-offre.
+
+Les échanges se poursuivent jusqu'à l'obtention d'un accord, un refus explicite, l'atteinte du budget maximal ou le dépassement du nombre maximal de soumissions autorisées.
+
+\paragraph{Messages échangés}
+
+Le protocole utilise cinq types de messages :
+
+\begin{itemize}
+\item \texttt{DEMANDE\_INFO} : consultation initiale d'un fournisseur ;
+\item \texttt{OFFRE} : proposition de prix envoyée par l'acheteur ;
+\item \texttt{CONTRE\_OFFRE} : réponse du fournisseur avec un nouveau prix ;
+\item \texttt{ACCEPTER} : validation de l'accord ;
+\item \texttt{REFUSER} : arrêt définitif de la négociation.
+\end{itemize}
+
+
+\subsection{Règles de l'acheteur}
+
+L'acheteur ne peut pas augmenter son offre de plus de 10 \% par tour.
+
+\[
+limiteHausse =
+\left\lceil
+offreCourante \times (1 + hausseMaxParTour)
+\right\rceil
+\]
+
+\[
+offre_{t+1}
+=
+\min(contreOffre,\ limiteHausse,\ budgetMax)
+\]
+
+Exemple : si l'offre courante est de 488 euros et que la hausse maximale est de 10 \%, alors :
+
+\[
+limiteHausse = \lceil 488 \times 1.10 \rceil = 537
+\]
+
+Donc l'offre suivante est :
+
+\[
+offre_{t+1} = \min(635,537,650)=537
+\]
+
+\subsection{Règles du fournisseur}
+
+Le fournisseur baisse sa référence d'au moins un quart de l'écart restant vers le prix minimal, tout en maintenant une marge de 20 euros au-dessus de l'offre reçue. Il ne peut jamais descendre sous son prix minimal.
+
+\section{Scénarios testés}
+
+\begin{longtable}{L{3cm}L{3.7cm}L{3.7cm}L{4.6cm}}
+\toprule
+\textbf{Scénario} & \textbf{Acheteur / Route} & \textbf{Résultat} & \textbf{Explication} \\
+\midrule
+\endhead
+
+Appel d'offres 3 fournisseurs & Alice, Lyon--Rome, budget 650 euros & Accord à 591 euros & Trois compagnies comparées. Gamma est retenue car elle a le prix affiché le plus bas. \\
+Compagnie blacklistée & Bob, Paris--Berlin, budget 700 euros & Accord à 525 euros & CompagnieBad est refusée immédiatement car elle est blacklistée. \\
+Budget insuffisant & Chloe, Nice--Madrid, budget 450 euros & Aucun accord & Les prix minimaux des fournisseurs sont supérieurs au budget. \\
+Service incompatible & David, Paris--Madrid & Aucun accord & Le fournisseur propose Lyon--Rome, donc la route est incompatible. \\
+Date limite dépassée & Emma, date limite 2025-01-01 & Négociation annulée & La date limite est déjà dépassée. \\
+
+\bottomrule
+\caption{Scénarios testés pour la question 1}
+\end{longtable}
+\subsection{Sortie terminal -- Scénario 1}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth,height=0.30\textheight,keepaspectratio]{media/Scenario1.png}
+\caption{Sortie terminal du scénario 1 : appel d'offres avec trois fournisseurs}
+\end{figure}
+\subsection{Sortie terminal -- Scénario 2}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth,height=0.30\textheight,keepaspectratio]{media/Scenario2.png}
+\caption{Sortie terminal du scénario 2 : compagnie sur liste noire}
+\end{figure}
+\subsection{Sortie terminal -- Scénario 3}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth,height=0.30\textheight,keepaspectratio]{media/Scenario3.png}
+\caption{Sortie terminal du scénario 3 : budget trop bas}
+\end{figure}
+\subsection{Sortie terminal -- Scénarios 4 et 5}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth,height=0.30\textheight,keepaspectratio]{media/Scenario4et5.png}
+\caption{Sortie terminal des scénarios 4 et 5 : service incompatible et date limite dépassée}
+\end{figure}
+
+\section{Trace détaillée : Alice négocie Lyon--Rome}
+
+Paramètres :
+
+\begin{itemize}
+    \item prix affiché : 660 euros ;
+    \item prix minimal : 560 euros ;
+    \item budget Alice : 650 euros ;
+    \item première offre : 75 \% ;
+    \item hausse maximale : 10 \% par tour.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{L{1.6cm}L{2.7cm}L{2.7cm}L{6.2cm}}
+\toprule
+\textbf{Tour} & \textbf{Offre acheteur} & \textbf{Contre-offre} & \textbf{Décision} \\
+\midrule
+0 & 488 & -- & $75\% \times 650 = 488$ \\
+1 & -- & 635 & Contre-offre fournisseur \\
+2 & 537 & -- & $\min(635,\lceil488 \times 1.10\rceil,650)$ \\
+3 & -- & 617 & Nouvelle contre-offre \\
+4 & 591 & -- & $\min(617,\lceil537 \times 1.10\rceil,650)$ \\
+4 & -- & Accord & $591 \geq 560$ \\
+\bottomrule
+\end{tabular}
+\caption{Trace détaillée de la négociation Alice -- CompagnieGamma}
+\end{table}
+\setlength{\tabcolsep}{11pt}
+\renewcommand{\arraystretch}{1.05}
+\subsection{Sortie terminal correspondante}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth,height=0.28\textheight,keepaspectratio]{media/3_3_1.png}
+\caption{Trace terminal de la négociation Alice -- CompagnieGamma}
+\end{figure}
+
+\paragraph{Accord final}
+
+Alice achète le vol Lyon--Rome à 591 euros chez CompagnieGamma. Le fournisseur accepte car 591 euros est supérieur au prix minimal de 560 euros.
+
+% =======================
+\chapter{Question 2a -- Algorithme de couplage}
+% =======================
+
+\section{Principe de la fusion gloutonne}
+
+La classe \texttt{AlgorithmeCouplage} implémente une fusion gloutonne. Chaque agent part dans une coalition singleton. À chaque itération, la paire de coalitions dont la fusion maximise le gain marginal est fusionnée.
+
+L'algorithme s'arrête lorsqu'aucune fusion n'est bénéfique.
+
+\section{Valeur d'une coalition et gain marginal}
+
+\paragraph{Calcul du gain marginal}
+
+\[
+gain(C,C') = valeur(C \cup C') - valeur(C) - valeur(C')
+\]
+
+Si le gain est strictement positif, les deux coalitions sont fusionnées. Sinon, l'algorithme s'arrête.
+
+\section{Résultats Q2a}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{L{2.8cm}L{3.6cm}L{2.7cm}L{2.7cm}L{3.2cm}}
+\toprule
+\textbf{Cas} & \textbf{Acheteurs} & \textbf{Total brut} & \textbf{Réduction} & \textbf{Après remise} \\
+\midrule
+Homogène & A1 à A5 & 1570,00 euros & 28,0 \% & 1130,40 euros \\
+Mixte & B1 à B4 & 980,00 euros & 16,0 \% & 823,20 euros \\
+Petite coalition & C1 à C3 & 400,00 euros & 17,0 \% & 332,00 euros \\
+\bottomrule
+\end{tabular}
+\caption{Résultats de l'algorithme de couplage}
+\end{table}
+\subsection{Sortie terminal -- Couplage glouton}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth,height=0.30\textheight,keepaspectratio]{media/Couplage_glouton.png}
+\caption{Sortie terminal de l'algorithme de couplage glouton}
+\end{figure}
+
+\paragraph{Résumé Q2a}
+
+Le cas homogène obtient la meilleure réduction, car tous les agents choisissent la même compagnie. Le cas mixte obtient une réduction plus faible. L'algorithme glouton converge rapidement, mais il ne garantit pas une solution optimale globale.
+
+% =======================
+\chapter{Question 2b -- IDP}
+% =======================
+
+\section{Principe du mode coopératif}
+
+En mode coopératif, l'\texttt{AgentCoordinateurCoalition} connaît toutes les valeurs $v(S)$ pour chaque sous-ensemble $S$ d'agents. L'algorithme IDP évalue toutes les partitions possibles à l'aide de masques binaires.
+
+\section{Récurrence IDP}
+
+\paragraph{Récurrence IDP}
+
+Chaque sous-ensemble $S$ est représenté par un masque binaire $m$.
+
+\[
+memo[m] =
+\max
+\left(
+v(S),
+\max_{s \subset m}
+\left(
+memo[s] + memo[m \oplus s]
+\right)
+\right)
+\]
+
+\begin{itemize}
+    \item $v(S)$ est la valeur de laisser $S$ en une seule coalition ;
+    \item $memo[s] + memo[m \oplus s]$ est la valeur obtenue en divisant $S$ en deux sous-groupes ;
+    \item la mémoïsation évite de recalculer plusieurs fois le même sous-problème.
+\end{itemize}
+
+Pour les expériences IDP et IP, les valeurs de coalition $v(S)$ sont définies directement dans les scénarios du programme. Cette hypothèse est conforme à l'énoncé, qui suppose que la fonction de valeur est connue.
+
+Les algorithmes n'ont donc pas pour objectif de calculer ces valeurs mais de rechercher la partition qui maximise la somme des valeurs des coalitions qui la composent.
+
+\section{Résultats IDP}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{L{2.8cm}L{3.8cm}L{6cm}L{1.8cm}}
+\toprule
+\textbf{Exemple} & \textbf{Agents} & \textbf{Partition optimale} & \textbf{Valeur} \\
+\midrule
+3 agents & F1, F2, F3 & [[F3,F1], [F2]] & 100 \\
+4 agents & F1, F2, F3, F4 & [[F1,F3], [F2], [F4]] & 150 \\
+5 agents & F1, F2, F3, F4, F5 & [[F1,F2], [F3,F5], [F4]] & 206 \\
+\bottomrule
+\end{tabular}
+\caption{Résultats obtenus avec IDP}
+\end{table}
+
+% =======================
+\chapter{Question 2b -- IP}
+% =======================
+
+\section{Principe}
+
+L'algorithme IP explore l'espace des partitions par recherche en profondeur avec élagage. Les coalitions candidates sont triées par valeur décroissante afin d'explorer en priorité les branches les plus prometteuses.
+
+Une borne supérieure fondée sur les meilleures valeurs disponibles pour chaque taille de coalition est calculée. Lorsqu'une branche ne peut plus dépasser la meilleure solution connue, elle est élaguée.
+
+\section{Résultats IP et comparaison avec IDP}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{L{3.8cm}L{2.8cm}L{6cm}L{1.8cm}}
+\toprule
+\textbf{Exemple} & \textbf{Algorithme} & \textbf{Partition optimale} & \textbf{Valeur} \\
+\midrule
+3 agents & IDP & [[F3,F1], [F2]] & 100 \\
+3 agents & IP & [[F1,F2], [F3]] & 100 \\
+4 agents & IDP & [[F1,F3], [F2], [F4]] & 150 \\
+4 agents & IP & [[F2,F1], [F3], [F4]] & 150 \\
+5 agents & IDP & [[F1,F2], [F3,F5], [F4]] & 206 \\
+5 agents & IP & [[F1,F2], [F3,F5], [F4]] & 206 \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison IDP et IP}
+\end{table}
+\subsection{Sortie terminal -- IDP et IP}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth,height=0.30\textheight,keepaspectratio]{media/IDPetIP.png}
+\caption{Sortie terminal des algorithmes IDP et IP}
+\end{figure}
+
+\paragraph{Résultat IP}
+
+IDP et IP obtiennent la même valeur optimale. Lorsque plusieurs partitions atteignent cette valeur, les algorithmes peuvent retourner des partitions différentes, mais toutes ces partitions restent optimales.
+
+\paragraph{Analyse des résultats}
+
+Lorsque le nombre d'agents augmente, le nombre de coalitions et de partitions possibles croît très rapidement. Cette croissance combinatoire justifie l'utilisation d'algorithmes spécialisés.
+
+IDP évite les recalculs grâce à la mémoïsation des sous-problèmes déjà résolus. De son côté, IP réduit l'espace de recherche effectivement exploré grâce à l'utilisation de bornes supérieures et de mécanismes d'élagage.
+
+L'algorithme de couplage glouton est plus simple et plus progressif, mais il ne garantit pas l'obtention de l'optimum global. Les résultats obtenus montrent également qu'une coalition unique n'est pas toujours la meilleure solution : plusieurs petites coalitions ainsi que des agents isolés peuvent parfois produire une valeur totale supérieure.
+
+
+% =======================
+\chapter{Conclusion}
+% =======================
+
+Ce TP a permis de mettre en pratique plusieurs concepts fondamentaux des systèmes multi-agents à travers une application concrète de négociation de services de transport.
+
+La première partie a montré comment des agents autonomes peuvent interagir au moyen d'un protocole structuré afin de parvenir à un accord satisfaisant pour les deux parties. Les différents scénarios testés ont permis de vérifier le bon fonctionnement du système aussi bien dans les situations de réussite que dans les situations d'échec.
+
+L'étude des contraintes budgétaires, des préférences utilisateurs, des listes noires et des incompatibilités de services a permis de mettre en évidence l'importance des mécanismes de décision dans les systèmes distribués. Les résultats obtenus montrent que les comportements implémentés sont cohérents avec les objectifs attribués à chaque agent.
+
+La seconde partie s'est intéressée à la coopération entre agents grâce aux mécanismes de formation de coalitions. Les expériences réalisées mettent en évidence l'intérêt du partage d'information et de la coordination collective pour améliorer les résultats obtenus par les participants.
+
+Les algorithmes étudiés présentent des compromis différents entre qualité de la solution et coût de calcul. Le couplage glouton fournit rapidement une solution acceptable tandis que les approches IDP et IP garantissent l'obtention d'une solution optimale au prix d'une complexité plus importante.
+
+Au-delà du contexte des voyages, les techniques développées dans ce projet peuvent être appliquées à de nombreux domaines tels que le commerce électronique, la logistique, l'allocation de ressources ou encore les marchés énergétiques. Ce TP constitue ainsi une illustration concrète des apports des systèmes multi-agents dans la résolution de problèmes distribués complexes.
+
+\end{document}
