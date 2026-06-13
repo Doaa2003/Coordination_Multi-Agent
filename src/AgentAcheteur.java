@@ -51,6 +51,10 @@ public class AgentAcheteur extends Agent {
      */
     public void preparerPremiereOffre(Agent destinataire) {
         int montant = strategie.calculerPremiereOffre(contrainte);
+        Integer prixAnnonce = offresRecues.get(destinataire);
+        if (prixAnnonce != null) {
+            montant = Math.min(montant, prixAnnonce);
+        }
         this.derniereOffre = new Offre(this, montant, 1);
         this.nbOffres = 1;
         this.destinataireDecision = destinataire;
