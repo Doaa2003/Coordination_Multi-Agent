@@ -185,6 +185,11 @@ public class AgentAcheteur extends Agent {
             return;
         }
 
+        if (phaseRechercheVendeur && (dernierMessage.getType() == Message.Type.REFUSER || dernierMessage.getType() == Message.Type.ACCEPTER)) {
+            dernierMessage = null;
+            return;
+        }
+
         if (dernierMessage.getType() == Message.Type.ACCEPTER || dernierMessage.getType() == Message.Type.REFUSER) {
             marquerTermine = true;
         }
@@ -220,7 +225,9 @@ public class AgentAcheteur extends Agent {
                 int nouveauMontant = strategie.calculerOffreSuivante(offreCourante, contreOffre, contrainte);
 
                 // accepter si le fournisseur propose un montant acceptable
-                if (accepterPrix(contreOffre) && contreOffre >= offreCourante) {
+                // (n'accepte que si la contre-offre est dans la limite
+                // que l'acheteur est prêt à monter ce tour)
+                if (accepterPrix(contreOffre) && contreOffre <= nouveauMontant) {
                     typeMessageSortant = Message.Type.ACCEPTER;
                     contenuMessageSortant = String.valueOf(contreOffre);
                     marquerTermine = true;
@@ -240,16 +247,9 @@ public class AgentAcheteur extends Agent {
             return;
         }
 
-        if (dernierMessage.getType() == Message.Type.DEMANDE_INFO) {
-            destinataireDecision = dernierMessage.getExpediteur();
-            if (derniereOffre == null) {
-                typeMessageSortant = Message.Type.OFFRE;
-                creerNouvelleOffre = true;
-                montantOffreCandidate = strategie.calculerPremiereOffre(contrainte);
-            } else {
-                typeMessageSortant = Message.Type.OFFRE;
-            }
-        }
+        // Note: la branche DEMANDE_INFO a ete retiree car un acheteur n'est jamais
+        // destinataire d'un DEMANDE_INFO (il envoie ce message aux fournisseurs).
+        // Ce code etait du code mort et a ete supprimé pour clarifier la logique.
     }
 
     @Override

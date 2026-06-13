@@ -5,6 +5,7 @@ public abstract class Agent {
 
     protected String nom;
     private Queue<Message> boite;
+    private Message.Type dernierTypeEnvoye;
 
     public Agent(String nom) {
         this.nom = nom;
@@ -29,7 +30,12 @@ public abstract class Agent {
 
     protected void envoyer(Agent destinataire, Message.Type type, String contenu) {
         Message message = new Message(this, destinataire, type, contenu);
+        this.dernierTypeEnvoye = type;
         destinataire.recevoir(message);
+    }
+
+    public Message.Type getDernierTypeEnvoye() {
+        return dernierTypeEnvoye;
     }
 
     public void cycle() {

@@ -32,6 +32,45 @@ public class AgentCoordinateurCoalition extends Agent {
         valeurs.put(new HashSet<>(coalition), valeur);
     }
 
+    /**
+     * Génère des valeurs aléatoires pour toutes les coalitions non vides
+     * parmi les agents déjà ajoutés. Les valeurs sont uniformes entre
+     * `min` et `max` inclus.
+     */
+    public void genererValeursAleatoires(int min, int max) {
+        long seed = System.currentTimeMillis();
+        genererValeursAleatoires(min, max, seed);
+    }
+
+    /**
+     * Même que `genererValeursAleatoires(min,max)` mais avec une seed
+     * fournie pour rendre la génération reproductible.
+     */
+    public void genererValeursAleatoires(int min, int max, long seed) {
+        if (min > max) {
+            throw new IllegalArgumentException("min doit etre <= max");
+        }
+        if (agents.isEmpty()) {
+            throw new IllegalStateException("Aucun agent ajoute pour generer des coalitions");
+        }
+
+        valeurs.clear();
+        int n = agents.size();
+        int maxMask = (1 << n) - 1;
+        java.util.Random rnd = new java.util.Random(seed);
+
+        for (int mask = 1; mask <= maxMask; mask++) {
+            Set<Agent> coalition = new HashSet<>();
+            for (int i = 0; i < n; i++) {
+                if ((mask & (1 << i)) != 0) {
+                    coalition.add(agents.get(i));
+                }
+            }
+            int valeur = min + rnd.nextInt(max - min + 1);
+            valeurs.put(coalition, valeur);
+        }
+    }
+
     public void formerCoalitions(AlgorithmeCoalition algo) {
         if (algo == AlgorithmeCoalition.IDP) {
             executerIDP();

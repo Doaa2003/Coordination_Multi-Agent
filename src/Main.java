@@ -6,9 +6,7 @@ public class Main {
 
     public static void main(String[] args) {
 
-        // ================================================================
         //  PARTIE 1 : NÉGOCIATION BILATÉRALE
-        // ================================================================
 
         // --- Scénario 1: appel d'offres, 3 fournisseurs pour la même route ---
         // L'acheteur compare 3 compagnies Lyon→Rome et retient le meilleur prix.
@@ -99,9 +97,8 @@ public class Main {
 
         System.out.println();
 
-        // ================================================================
+        
         //  PARTIE 2 : COALITIONS (Q2)
-        // ================================================================
 
         AlgorithmeCouplage.demonstrer();
 

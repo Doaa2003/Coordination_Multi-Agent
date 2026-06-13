@@ -30,9 +30,9 @@ public class SessionNegociation {
             return;
         }
 
-        System.out.println("Debut session pour service: " + service);
-        System.out.println("Besoin acheteur: " + service.getCompagnie() + ", " + service.getDepart() + " -> " + service.getArrivee() + ", date=" + service.getDate());
-        System.out.println("Budget max acheteur: " + acheteur.getContrainte().getBudgetMax() + " EUR");
+        // Afficher les infos non privées : masquer la compagnie et ne pas afficher le budget
+        System.out.println("Debut session pour service: " + service.getId() + " [" + service.getDepart() + " -> " + service.getArrivee() + ", date=" + service.getDate() + "]");
+        System.out.println("Besoin acheteur: " + service.getDepart() + " -> " + service.getArrivee() + ", date=" + service.getDate());
         System.out.println("Regle de choix: l'acheteur prefere d'abord sa compagnie favorite, puis l'offre la plus basse parmi les offres recues.");
         int pourcentage = (int) Math.round(acheteur.getStrategie().getPourcentagePremiereOffre() * 100);
         System.out.println("Pourcentage fixe premiere offre acheteur: " + pourcentage + "%");
@@ -69,7 +69,19 @@ public class SessionNegociation {
 
         AgentFournisseur vendeurChoisi = acheteur.choisirVendeur();
         if (vendeurChoisi == null) {
-            System.out.println("Aucune offre exploitable n'a ete recuperee.");
+            // si aucune offre recue, verifier si au moins un fournisseur a refuse
+            boolean refusExplicite = false;
+            for (AgentFournisseur f : fournisseurs) {
+                if (f.getDernierTypeEnvoye() == Message.Type.REFUSER) {
+                    refusExplicite = true;
+                    break;
+                }
+            }
+            if (refusExplicite) {
+                System.out.println("Aucun fournisseur n'a propose d'offre exploitable (refus explicite recu).");
+            } else {
+                System.out.println("Aucune offre exploitable n'a ete recuperee.");
+            }
             return;
         }
 
@@ -84,7 +96,6 @@ public class SessionNegociation {
 
         System.out.println("Vendeur choisi: " + vendeurChoisi.getNom() + " (prix min=" + vendeurChoisi.getPrixMinimal() + " EUR)" + (offreChoisie != null ? " avec une offre initiale de " + offreChoisie + " EUR" : ""));
 
-        Offre offreInitiale = acheteur.creerPremiereOffre();
         // préparer et envoyer la première offre via le cycle de l'acheteur
         acheteur.preparerPremiereOffre(vendeurChoisi);
         // exécuter un cycle complet pour que l'acheteur applique et communique

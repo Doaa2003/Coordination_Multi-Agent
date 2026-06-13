@@ -21,33 +21,31 @@ public class AppelOffres {
     public void lancer() {
         System.out.println("--- " + nomAcheteur + " consulte " + fournisseurs.size() + " fournisseur(s) ---");
 
-        List<ResultatAccord> accords = new ArrayList<>();
+        List<AgentFournisseur> candidatsRestants = new ArrayList<>(fournisseurs);
 
-        for (AgentFournisseur fournisseur : fournisseurs) {
+        while (!candidatsRestants.isEmpty()) {
             AgentAcheteur acheteur = new AgentAcheteur(nomAcheteur, preference, contrainte, strategie);
-            SessionNegociation session = new SessionNegociation(acheteur, fournisseur);
+            SessionNegociation session = new SessionNegociation(acheteur, candidatsRestants);
             session.lancer();
 
-            if (fournisseur.isAccordConclu()) {
-                accords.add(new ResultatAccord(fournisseur.getDernierPrixAccorde(), fournisseur.getService(), fournisseur));
+            AgentFournisseur vendeurChoisi = acheteur.getVendeurChoisi();
+            if (vendeurChoisi == null) {
+                System.out.println("\n>>> Aucun accord trouve parmi les " + fournisseurs.size() + " fournisseurs consultes.");
+                return;
             }
-        }
 
-        if (accords.isEmpty()) {
-            System.out.println("\n>>> Aucun accord trouve parmi les " + fournisseurs.size() + " fournisseurs consultes.");
-            return;
-        }
-
-        // choisir le meilleur accord (plus bas prix)
-        ResultatAccord meilleur = accords.get(0);
-        for (ResultatAccord r : accords) {
-            if (r.montant < meilleur.montant) {
-                meilleur = r;
+            if (vendeurChoisi.isAccordConclu()) {
+                System.out.println();
+                System.out.println(">>> Meilleur accord retenu: " + vendeurChoisi.getDernierPrixAccorde() + " EUR chez " + vendeurChoisi.getNom() + " (" + vendeurChoisi.getService() + ")");
+                return;
             }
+
+            System.out.println();
+            System.out.println(">>> Aucun accord avec " + vendeurChoisi.getNom() + ", on essaie le fournisseur suivant.");
+            candidatsRestants.remove(vendeurChoisi);
         }
 
-        System.out.println();
-        System.out.println(">>> Meilleur accord retenu: " + meilleur.montant + " EUR chez " + meilleur.fournisseur.getNom() + " (" + meilleur.service + ")");
+        System.out.println("\n>>> Aucun accord trouve parmi les " + fournisseurs.size() + " fournisseurs consultes.");
     }
 
     private static class ResultatAccord {
