@@ -127,20 +127,16 @@ public class Main {
 
         System.out.println();
 
-        lancerExempleCoalitionSimple();
+                lancerExempleCoalitionAutomatique();
 
         System.out.println();
 
-        lancerExempleCoalitionQuatreAgents();
-
-        System.out.println();
-
-        lancerExempleCoalitionCinqAgents();
+                lancerExemplesCoalitionManuelles();
     }
 
-    private static void lancerExempleCoalitionSimple() {
-        System.out.println("=== Exemple coalition simple: 3 agents ===");
-        System.out.println("But: comparer IDP et IP sur une petite structure facile a lire.");
+        private static void lancerExempleCoalitionAutomatique() {
+                System.out.println("=== Exemple coalition automatique: 3 agents ===");
+                System.out.println("But: generer automatiquement les valeurs de coalition pour tester IDP et IP.");
 
         AgentCoordinateurCoalition coordinateur
                 = new AgentCoordinateurCoalition("Coordinateur");
@@ -178,12 +174,23 @@ public class Main {
 
         coordinateur.formerCoalitions(AlgorithmeCoalition.IP);
 
-        System.out.println("Lecture: le programme teste les coalitions possibles et garde la meilleure partition.");
+                System.out.println("Lecture: les valeurs sont generees automatiquement, puis IDP et IP cherchent la meilleure partition.");
+        }
+
+        private static void lancerExemplesCoalitionManuelles() {
+                System.out.println("=== Exemples coalition manuels ===");
+                System.out.println("But: utiliser des valeurs definies a la main pour montrer des coalitions non triviales.");
+
+                lancerExempleCoalitionQuatreAgents();
+
+                System.out.println();
+
+                lancerExempleCoalitionCinqAgents();
     }
 
     private static void lancerExempleCoalitionQuatreAgents() {
-        System.out.println("=== Exemple coalition: 4 agents ===");
-        System.out.println("But: montrer qu'une coalition peut etre une paire, puis une fusion plus grande si la valeur est meilleure.");
+                System.out.println("=== Exemple coalition manuel: 4 agents ===");
+                System.out.println("But: montrer qu'une coalition peut etre une paire, puis une fusion plus grande si la valeur est meilleure.");
 
         AgentCoordinateurCoalition coordinateur4
                 = new AgentCoordinateurCoalition("Coordinateur-4");
@@ -221,7 +228,24 @@ public class Main {
         coordinateur4.ajouterAgent(a3);
         coordinateur4.ajouterAgent(a4);
 
-        coordinateur4.genererValeursAleatoires(10, 100, 43L);
+        coordinateur4.ajouterValeurCoalition(Set.of(a1), 20);
+        coordinateur4.ajouterValeurCoalition(Set.of(a2), 40);
+        coordinateur4.ajouterValeurCoalition(Set.of(a3), 30);
+        coordinateur4.ajouterValeurCoalition(Set.of(a4), 50);
+
+        coordinateur4.ajouterValeurCoalition(Set.of(a1, a2), 70);
+        coordinateur4.ajouterValeurCoalition(Set.of(a1, a3), 60);
+        coordinateur4.ajouterValeurCoalition(Set.of(a1, a4), 75);
+        coordinateur4.ajouterValeurCoalition(Set.of(a2, a3), 65);
+        coordinateur4.ajouterValeurCoalition(Set.of(a2, a4), 80);
+        coordinateur4.ajouterValeurCoalition(Set.of(a3, a4), 78);
+
+        coordinateur4.ajouterValeurCoalition(Set.of(a1, a2, a3), 95);
+        coordinateur4.ajouterValeurCoalition(Set.of(a1, a2, a4), 102);
+        coordinateur4.ajouterValeurCoalition(Set.of(a1, a3, a4), 98);
+        coordinateur4.ajouterValeurCoalition(Set.of(a2, a3, a4), 105);
+
+        coordinateur4.ajouterValeurCoalition(Set.of(a1, a2, a3, a4), 130);
 
         coordinateur4.formerCoalitions(AlgorithmeCoalition.IDP);
 
@@ -229,12 +253,12 @@ public class Main {
 
         coordinateur4.formerCoalitions(AlgorithmeCoalition.IP);
 
-        System.out.println("Lecture: si une fusion de sous-structures augmente la valeur, elle est conservee.");
+                System.out.println("Lecture: les valeurs sont fixees manuellement pour illustrer une coalition non triviale.");
     }
 
     private static void lancerExempleCoalitionCinqAgents() {
-        System.out.println("=== Exemple coalition: 5 agents ===");
-        System.out.println("But: voir un cas un peu plus riche, avec davantage de partitions possibles.");
+                System.out.println("=== Exemple coalition manuel: 5 agents ===");
+                System.out.println("But: voir un cas un peu plus riche, avec davantage de partitions possibles.");
 
         AgentCoordinateurCoalition coordinateur5
                 = new AgentCoordinateurCoalition("Coordinateur-5");
@@ -280,7 +304,41 @@ public class Main {
         coordinateur5.ajouterAgent(a4);
         coordinateur5.ajouterAgent(a5);
 
-        coordinateur5.genererValeursAleatoires(10, 100, 44L);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1), 20);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2), 40);
+        coordinateur5.ajouterValeurCoalition(Set.of(a3), 30);
+        coordinateur5.ajouterValeurCoalition(Set.of(a4), 50);
+        coordinateur5.ajouterValeurCoalition(Set.of(a5), 55);
+
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2), 70);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a3), 60);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a4), 75);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a5), 82);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a3), 65);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a4), 80);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a5), 88);
+        coordinateur5.ajouterValeurCoalition(Set.of(a3, a4), 78);
+        coordinateur5.ajouterValeurCoalition(Set.of(a3, a5), 86);
+        coordinateur5.ajouterValeurCoalition(Set.of(a4, a5), 90);
+
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a3), 95);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a4), 102);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a5), 110);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a3, a4), 98);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a3, a5), 107);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a4, a5), 112);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a3, a4), 105);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a3, a5), 108);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a4, a5), 115);
+        coordinateur5.ajouterValeurCoalition(Set.of(a3, a4, a5), 114);
+
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a3, a4), 130);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a3, a5), 136);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a4, a5), 142);
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a3, a4, a5), 140);
+        coordinateur5.ajouterValeurCoalition(Set.of(a2, a3, a4, a5), 145);
+
+        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a3, a4, a5), 180);
 
         coordinateur5.formerCoalitions(AlgorithmeCoalition.IDP);
 
@@ -288,7 +346,7 @@ public class Main {
 
         coordinateur5.formerCoalitions(AlgorithmeCoalition.IP);
 
-        System.out.println("Lecture: plus il y a d'agents, plus il y a de partitions a tester.");
+                System.out.println("Lecture: les valeurs sont fixees manuellement pour produire des groupes plus interessants.");
     }
 
     private static void lancerTestDateLimiteVente() {
