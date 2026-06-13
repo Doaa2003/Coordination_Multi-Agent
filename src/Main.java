@@ -97,6 +97,26 @@ public class Main {
 
         System.out.println();
 
+        // --- Scénario 6: 75% du budget dépasse le prix affiché du vendeur ---
+        // Ici, 75% de 1000 = 750, alors que le vendeur affiche 500.
+        System.out.println("=== Scenario 6: offre initiale superieure au prix affiche du vendeur ===");
+        int budgetAcheteurSeuil = 1000;
+        int offreInitialeAttendue = (int) Math.round(budgetAcheteurSeuil * 0.75);
+        System.out.println("Budget acheteur: " + budgetAcheteurSeuil + " EUR");
+        System.out.println("75% du budget: " + offreInitialeAttendue + " EUR");
+        AgentAcheteur acheteurSeuil = new AgentAcheteur(
+                "Fanny",
+                new Preference(List.of(), List.of()),
+                new Contrainte(budgetAcheteurSeuil, "2026-12-31", 5),
+                new StrategieNegociation(0.75, 0.10)
+        );
+        new SessionNegociation(acheteurSeuil,
+                new AgentFournisseur("CompagnieSeuil",
+                        new Service("S-Seuil", "CompagnieSeuil", "Lyon", "Rome", "2026-12-15"), 500, 650)
+        ).lancer();
+
+        System.out.println();
+
         
         //  PARTIE 2 : COALITIONS (Q2)
 
