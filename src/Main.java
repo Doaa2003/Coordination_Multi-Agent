@@ -7,7 +7,6 @@ public class Main {
     public static void main(String[] args) {
 
         //  PARTIE 1 : NÉGOCIATION BILATÉRALE
-
         // --- Scénario 1: appel d'offres, 3 fournisseurs pour la même route ---
         // L'acheteur compare 3 compagnies Lyon→Rome et retient le meilleur prix.
         System.out.println("=== Scenario 1: appel d'offres - 3 fournisseurs pour Lyon->Rome ===");
@@ -20,7 +19,7 @@ public class Main {
                         new AgentFournisseur("CompagnieAlpha",
                                 new Service("S-A", "CompagnieAlpha", "Lyon", "Rome", "2026-12-15"), 480, 700),
                         new AgentFournisseur("CompagnieBeta",
-                                new Service("S-B", "CompagnieBeta",  "Lyon", "Rome", "2026-12-15"), 520, 680),
+                                new Service("S-B", "CompagnieBeta", "Lyon", "Rome", "2026-12-15"), 520, 680),
                         new AgentFournisseur("CompagnieGamma",
                                 new Service("S-G", "CompagnieGamma", "Lyon", "Rome", "2026-12-15"), 560, 660)
                 )
@@ -38,7 +37,7 @@ public class Main {
                 new StrategieNegociation(0.75, 0.10),
                 List.of(
                         new AgentFournisseur("CompagnieBad",
-                                new Service("S-Bad",  "CompagnieBad",   "Paris", "Berlin", "2026-12-18"), 300, 450),
+                                new Service("S-Bad", "CompagnieBad", "Paris", "Berlin", "2026-12-18"), 300, 450),
                         new AgentFournisseur("CompagnieBonne",
                                 new Service("S-Good", "CompagnieBonne", "Paris", "Berlin", "2026-12-18"), 400, 560)
                 )
@@ -58,7 +57,7 @@ public class Main {
                         new AgentFournisseur("CompagniePremium",
                                 new Service("S-P", "CompagniePremium", "Nice", "Madrid", "2026-12-20"), 600, 820),
                         new AgentFournisseur("CompagnieLow",
-                                new Service("S-L", "CompagnieLow",     "Nice", "Madrid", "2026-12-20"), 550, 750)
+                                new Service("S-L", "CompagnieLow", "Nice", "Madrid", "2026-12-20"), 550, 750)
                 )
         ).lancer();
 
@@ -117,15 +116,12 @@ public class Main {
 
         System.out.println();
 
-        
         //  PARTIE 2 : COALITIONS (Q2)
-
         // --- Test: date limite de vente fournisseur ---
         lancerTestDateLimiteVente();
 
         // --- Test: un fournisseur qui a dépassé sa date limite parmi plusieurs ---
         lancerTestFournisseurExpireDansListe();
-
 
         AlgorithmeCouplage.demonstrer();
 
@@ -174,15 +170,7 @@ public class Main {
         coordinateur.ajouterAgent(a2);
         coordinateur.ajouterAgent(a3);
 
-        coordinateur.ajouterValeurCoalition(Set.of(a1), 20);
-        coordinateur.ajouterValeurCoalition(Set.of(a2), 40);
-        coordinateur.ajouterValeurCoalition(Set.of(a3), 30);
-
-        coordinateur.ajouterValeurCoalition(Set.of(a1, a2), 70);
-        coordinateur.ajouterValeurCoalition(Set.of(a1, a3), 60);
-        coordinateur.ajouterValeurCoalition(Set.of(a2, a3), 65);
-
-        coordinateur.ajouterValeurCoalition(Set.of(a1, a2, a3), 95);
+        coordinateur.genererValeursAleatoires(10, 100, 42L);
 
         coordinateur.formerCoalitions(AlgorithmeCoalition.IDP);
 
@@ -233,33 +221,17 @@ public class Main {
         coordinateur4.ajouterAgent(a3);
         coordinateur4.ajouterAgent(a4);
 
-        coordinateur4.ajouterValeurCoalition(Set.of(a1), 20);
-        coordinateur4.ajouterValeurCoalition(Set.of(a2), 40);
-        coordinateur4.ajouterValeurCoalition(Set.of(a3), 30);
-        coordinateur4.ajouterValeurCoalition(Set.of(a4), 50);
+        coordinateur4.genererValeursAleatoires(10, 100, 43L);
 
-        coordinateur4.ajouterValeurCoalition(Set.of(a1, a2), 70);
-        coordinateur4.ajouterValeurCoalition(Set.of(a1, a3), 60);
-        coordinateur4.ajouterValeurCoalition(Set.of(a1, a4), 75);
-        coordinateur4.ajouterValeurCoalition(Set.of(a2, a3), 65);
-        coordinateur4.ajouterValeurCoalition(Set.of(a2, a4), 80);
-        coordinateur4.ajouterValeurCoalition(Set.of(a3, a4), 78);
+        coordinateur4.formerCoalitions(AlgorithmeCoalition.IDP);
 
-        coordinateur4.ajouterValeurCoalition(Set.of(a1, a2, a3), 95);
-        coordinateur4.ajouterValeurCoalition(Set.of(a1, a2, a4), 102);
-        coordinateur4.ajouterValeurCoalition(Set.of(a1, a3, a4), 98);
-        coordinateur4.ajouterValeurCoalition(Set.of(a2, a3, a4), 105);
+        System.out.println();
 
-                coordinateur4.ajouterValeurCoalition(Set.of(a1, a2, a3, a4), 130);
+        coordinateur4.formerCoalitions(AlgorithmeCoalition.IP);
 
-                coordinateur4.formerCoalitions(AlgorithmeCoalition.IDP);
-
-                System.out.println();
-
-                coordinateur4.formerCoalitions(AlgorithmeCoalition.IP);
-
-                System.out.println("Lecture: si une fusion de sous-structures augmente la valeur, elle est conservee.");
+        System.out.println("Lecture: si une fusion de sous-structures augmente la valeur, elle est conservee.");
     }
+
     private static void lancerExempleCoalitionCinqAgents() {
         System.out.println("=== Exemple coalition: 5 agents ===");
         System.out.println("But: voir un cas un peu plus riche, avec davantage de partitions possibles.");
@@ -308,41 +280,7 @@ public class Main {
         coordinateur5.ajouterAgent(a4);
         coordinateur5.ajouterAgent(a5);
 
-        coordinateur5.ajouterValeurCoalition(Set.of(a1), 20);
-        coordinateur5.ajouterValeurCoalition(Set.of(a2), 40);
-        coordinateur5.ajouterValeurCoalition(Set.of(a3), 30);
-        coordinateur5.ajouterValeurCoalition(Set.of(a4), 50);
-        coordinateur5.ajouterValeurCoalition(Set.of(a5), 55);
-
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2), 70);
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a3), 60);
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a4), 75);
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a5), 82);
-        coordinateur5.ajouterValeurCoalition(Set.of(a2, a3), 65);
-        coordinateur5.ajouterValeurCoalition(Set.of(a2, a4), 80);
-        coordinateur5.ajouterValeurCoalition(Set.of(a2, a5), 88);
-        coordinateur5.ajouterValeurCoalition(Set.of(a3, a4), 78);
-        coordinateur5.ajouterValeurCoalition(Set.of(a3, a5), 86);
-        coordinateur5.ajouterValeurCoalition(Set.of(a4, a5), 90);
-
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a3), 95);
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a4), 102);
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a5), 110);
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a3, a4), 98);
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a3, a5), 107);
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a4, a5), 112);
-        coordinateur5.ajouterValeurCoalition(Set.of(a2, a3, a4), 105);
-        coordinateur5.ajouterValeurCoalition(Set.of(a2, a3, a5), 108);
-        coordinateur5.ajouterValeurCoalition(Set.of(a2, a4, a5), 115);
-        coordinateur5.ajouterValeurCoalition(Set.of(a3, a4, a5), 114);
-
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a3, a4), 130);
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a3, a5), 136);
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a4, a5), 142);
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a3, a4, a5), 140);
-        coordinateur5.ajouterValeurCoalition(Set.of(a2, a3, a4, a5), 145);
-
-        coordinateur5.ajouterValeurCoalition(Set.of(a1, a2, a3, a4, a5), 180);
+        coordinateur5.genererValeursAleatoires(10, 100, 44L);
 
         coordinateur5.formerCoalitions(AlgorithmeCoalition.IDP);
 
